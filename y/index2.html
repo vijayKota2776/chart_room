@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Chat App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+</head>
+<body>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            color: white;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .auth-section {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .auth-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .auth-header h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .auth-header h1 i {
+            margin-right: 10px;
+        }
+
+        .auth-header p {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .form-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            color: #666;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            z-index: 1;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px 15px 15px 50px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .chat-section {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: white;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-left h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #f8f9fa;
+        }
+
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .message-item {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e9ecef;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-text {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #333;
+            word-wrap: break-word;
+            margin-bottom: 10px;
+        }
+
+        .message-media {
+            margin: 10px 0;
+        }
+
+        .message-media img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .edit-btn, .delete-btn {
+            padding: 8px 12px;
+            border: 2px solid;
+            background: white;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .edit-btn {
+            color: #667eea;
+            border-color: #667eea;
+        }
+
+        .edit-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .delete-btn {
+            color: #dc3545;
+            border-color: #dc3545;
+        }
+
+        .delete-btn:hover {
+            background: #dc3545;
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .message-input-container {
+            background: white;
+            border-top: 1px solid #e9ecef;
+            padding: 20px;
+        }
+
+        .edit-indicator {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            color: #856404;
+        }
+
+        .edit-indicator.active {
+            display: flex;
+        }
+
+        .edit-indicator-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cancel-edit-btn {
+            background: #ffc107;
+            border: none;
+            color: #000;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .message-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .message-form input[type="text"] {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            font-size: 1rem;
+        }
+
+        .message-form input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .file-btn, .send-btn {
+            padding: 12px 15px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            color: white;
+            font-weight: 500;
+        }
+
+        .file-btn {
+            background: #6c757d;
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .send-btn:hover, .file-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .file-preview {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .file-preview.active {
+            display: flex;
+        }
+
+        .remove-file-btn {
+            background: #dc3545;
+            border: none;
+            color: white;
+            padding: 5px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            z-index: 1000;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        .toast.success { background: #28a745; }
+        .toast.error { background: #dc3545; }
+        .toast.info { background: #17a2b8; }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+
+        .fix-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 0;
+            font-weight: 500;
+        }
+
+        .fix-btn:hover {
+            background: #218838;
+        }
+
+
+        .debug-info {
+            display: none;
+        }</style>
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <div id="auth-section" class="auth-section">
+        <div class="auth-container">
+            <div class="auth-header">
+                <h1><i class="fas fa-comments"></i> ChatApp</h1>
+                <p>Connect with friends instantly</p>
+            </div>
+            
+            <div class="form-tabs">
+                <button class="tab-btn active" onclick="showLogin()">Login</button>
+                <button class="tab-btn" onclick="showSignup()">Sign Up</button>
+            </div>
+            
+            <div id="login-form" class="auth-form active">
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="login-email" placeholder="Email Address" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="login-password" placeholder="Password" required>
+                </div>
+                <button onclick="signIn()" class="auth-btn">
+                    <span>Sign In</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+            
+            <div id="signup-form" class="auth-form">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="signup-name" placeholder="Display Name" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="signup-email" placeholder="Email Address" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="signup-password" placeholder="Password (min 6 characters)" required>
+                </div>
+                <button onclick="signUp()" class="auth-btn">
+                    <span>Create Account</span>
+                    <i class="fas fa-user-plus"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="chat-section" class="chat-section" style="display: none;">
+        <header class="chat-header">
+            <div class="header-left">
+                <h1><i class="fas fa-comments"></i> ChatApp</h1>
+            </div>
+            <div class="header-right">
+                <span id="user-display-name">Loading...</span>
+                <button onclick="logout()" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <main class="chat-main">
+            <div class="messages-container">
+                <div id="message" class="messages-list">
+
+                </div>
+            </div>
+
+            <div class="message-input-container">
+
+                <div id="edit-indicator" class="edit-indicator">
+                    <div class="edit-indicator-left">
+                        <i class="fas fa-edit"></i>
+                        <span>Editing message</span>
+                    </div>
+                    <button onclick="cancelEdit()" class="cancel-edit-btn">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                </div>
+
+                <form id="message-form" class="message-form">
+                    <input type="text" id="user-name" placeholder="Your name" required style="max-width: 150px;">
+                    <input type="text" id="user-text" placeholder="Type your message..." required>
+                    <input type="file" id="uploadMedia" accept="image/*,video/*,audio/*,.pdf,.doc,.docx" style="display: none;">
+                    <button type="button" onclick="selectFile()" class="file-btn">
+                        <i class="fas fa-paperclip"></i>
+                    </button>
+                    <button type="submit" id="send-btn" class="send-btn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+
+
+                <div id="file-preview" class="file-preview">
+                    <span id="file-name"></span>
+                    <button type="button" onclick="removeFile()" class="remove-file-btn">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+    <script src="config.js"></script>
+    <script>
+       
+
+        let currentUser = null;
+        let isEditMode = false;
+        let editingDocId = null;
+
+
+        async function fixOldMessages() {
+            if (!currentUser) {
+                showToast('You must be logged in to fix messages', 'error');
+                return;
+            }
+
+            if (!confirm('This will add your userId to all messages without a userId. Continue?')) {
+                return;
+            }
+
+            try {
+                showToast('Fixing old messages...', 'info');
+                
+                const snapshot = await firebase.firestore().collection('chat').get();
+                let updatedCount = 0;
+                
+                const batch = firebase.firestore().batch();
+                
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    if (!data.userId) {
+
+                        const docRef = firebase.firestore().collection('chat').doc(doc.id);
+                        batch.update(docRef, {
+                            userId: currentUser.uid,
+                            userEmail: currentUser.email,
+                            fixedAt: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                        updatedCount++;
+                    }
+                });
+                
+                if (updatedCount > 0) {
+                    await batch.commit();
+                    showToast(`Fixed ${updatedCount} old messages!`, 'success');
+
+                    document.getElementById('fix-btn').style.display = 'none';
+                } else {
+                    showToast('No messages need fixing', 'info');
+                }
+                
+            } catch (error) {
+                console.error('Error fixing messages:', error);
+                showToast('Error fixing messages', 'error');
+            }
+        }
+
+
+        function showLogin() {
+            document.getElementById('login-form').classList.add('active');
+            document.getElementById('signup-form').classList.remove('active');
+            document.querySelectorAll('.tab-btn')[0].classList.add('active');
+            document.querySelectorAll('.tab-btn')[1].classList.remove('active');
+        }
+
+        function showSignup() {
+            document.getElementById('signup-form').classList.add('active');
+            document.getElementById('login-form').classList.remove('active');
+            document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            document.querySelectorAll('.tab-btn')[0].classList.remove('active');
+        }
+
+        async function signIn() {
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            
+            if (!email || !password) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+            
+            try {
+                await firebase.auth().signInWithEmailAndPassword(email, password);
+                showToast('Welcome back!', 'success');
+            } catch (error) {
+                console.error('Sign in error:', error);
+                showToast(error.message, 'error');
+            }
+        }
+
+        async function signUp() {
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const password = document.getElementById('signup-password').value;
+            
+            if (!name || !email || !password) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showToast('Password must be at least 6 characters', 'error');
+                return;
+            }
+            
+            try {
+                const userCredential = await firebase.auth().createUserWithEmailAndPassword(email, password);
+                await userCredential.user.updateProfile({ displayName: name });
+                showToast('Account created successfully!', 'success');
+            } catch (error) {
+                console.error('Sign up error:', error);
+                showToast(error.message, 'error');
+            }
+        }
+
+        async function logout() {
+            try {
+                await firebase.auth().signOut();
+                showToast('Logged out successfully', 'info');
+            } catch (error) {
+                showToast('Error logging out', 'error');
+            }
+        }
+
+
+        async function addMsg(name, text, mediaUrl = null) {
+            try {
+                const docData = {
+                    name: name,
+                    description: text,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                    userId: currentUser.uid,
+                    userEmail: currentUser.email
+                };
+                
+                if (mediaUrl) {
+                    docData.mediaUrl = mediaUrl;
+                }
+                
+                await firebase.firestore().collection("chat").add(docData);
+                showToast("Message sent successfully!", 'success');
+            } catch (error) {
+                console.error("Error adding message: ", error);
+                showToast("Error sending message", 'error');
+            }
+        }
+
+        async function updateMessage(docId, name, text, newMediaUrl = null, removeMedia = false) {
+            try {
+                if (!docId) {
+                    throw new Error('Document ID is required for update');
+                }
+
+                const docRef = firebase.firestore().collection('chat').doc(docId);
+                const doc = await docRef.get();
+
+                if (!doc.exists) {
+                    throw new Error('Document not found');
+                }
+
+                const currentData = doc.data();
+
+                if (newMediaUrl && currentData.mediaUrl && currentData.mediaUrl !== newMediaUrl) {
+                    try {
+                        const oldMediaRef = firebase.storage().refFromURL(currentData.mediaUrl);
+                        await oldMediaRef.delete();
+                    } catch (storageError) {
+                        console.error("Error deleting old media file:", storageError);
+                    }
+                }
+
+                if (removeMedia && currentData.mediaUrl) {
+                    try {
+                        const mediaRef = firebase.storage().refFromURL(currentData.mediaUrl);
+                        await mediaRef.delete();
+                    } catch (storageError) {
+                        console.error("Error removing media file:", storageError);
+                    }
+                }
+
+                const updateData = {
+                    name: name,
+                    description: text,
+                    edited: true,
+                    editedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                if (newMediaUrl) {
+                    updateData.mediaUrl = newMediaUrl;
+                } else if (removeMedia) {
+                    updateData.mediaUrl = firebase.firestore.FieldValue.delete();
+                }
+
+                await docRef.update(updateData);
+                showToast('Message updated successfully!', 'success');
+
+            } catch (error) {
+                console.error('Error updating message:', error);
+                showToast('Error updating message: ' + error.message, 'error');
+                throw error;
+            }
+        }
+
+        async function uploadMedia(mediaFile) {
+            try {
+                const timestamp = Date.now();
+                const fileName = `${timestamp}_${mediaFile.name}`;
+                const fileRef = firebase.storage().ref('media/' + fileName);
+                
+                await fileRef.put(mediaFile);
+                const downloadURL = await fileRef.getDownloadURL();
+                return downloadURL;
+            } catch (error) {
+                console.error('Error uploading media:', error);
+                throw error;
+            }
+        }
+
+        function getMsg() {
+            firebase.firestore().collection('chat')
+                .orderBy('timestamp', 'asc')
+                .onSnapshot(snapshot => {
+                    const messagesContainer = document.getElementById('message');
+                    messagesContainer.innerHTML = '';
+                    
+                    snapshot.forEach(doc => {
+                        const data = doc.data();
+                        const messageDiv = document.createElement('div');
+                        messageDiv.className = 'message-item';
+                        messageDiv.id = doc.id;
+                        
+                        let content = `<div class="message-text">${data.name}: ${data.description}`;
+                        
+                        if (data.edited) {
+                            content += ` <span style="font-size: 0.8em; color: #999; font-style: italic;">(edited)</span>`;
+                        }
+                        
+                        content += `</div>`;
+                        
+                        if (data.mediaUrl) {
+                            content += `<div class="message-media">`;
+                            if (data.mediaUrl.toLowerCase().includes('image') || data.mediaUrl.match(/\.(jpg|jpeg|png|gif|webp)($|\?)/i)) {
+                                content += `<img src="${data.mediaUrl}" style="max-width: 100%; max-height: 300px; border-radius: 8px;">`;
+                            } else {
+                                content += `<a href="${data.mediaUrl}" target="_blank" style="color: #667eea; text-decoration: none;">📎 View File</a>`;
+                            }
+                            content += `</div>`;
+                        }
+                        
+
+                        if (currentUser && data.userId === currentUser.uid) {
+                            content += `
+                                <div class="message-actions">
+                                    <button onclick="editMessage('${doc.id}', '${data.name.replace(/'/g, "\\'")}', '${data.description.replace(/'/g, "\\'")}', '${data.mediaUrl || ''}')" class="edit-btn">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </button>
+                                    <button onclick="deleteMessage('${doc.id}')" class="delete-btn">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                </div>
+                            `;
+                        }
+                        
+                        messageDiv.innerHTML = content;
+                        messagesContainer.appendChild(messageDiv);
+                    });
+                    
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                });
+        }
+
+        function editMessage(docId, name, text, mediaUrl) {
+            isEditMode = true;
+            editingDocId = docId;
+            
+            document.getElementById('user-name').value = name;
+            document.getElementById('user-text').value = text;
+            
+            document.getElementById('edit-indicator').classList.add('active');
+            document.getElementById('send-btn').innerHTML = '<i class="fas fa-save"></i>';
+            
+            document.getElementById('user-text').focus();
+        }
+
+        function cancelEdit() {
+            isEditMode = false;
+            editingDocId = null;
+            
+            document.getElementById('edit-indicator').classList.remove('active');
+            document.getElementById('send-btn').innerHTML = '<i class="fas fa-paper-plane"></i>';
+            
+            document.getElementById('user-text').value = '';
+            document.getElementById('uploadMedia').value = '';
+            hideFilePreview();
+        }
+
+        async function deleteMessage(docId) {
+            if (!confirm('Are you sure you want to delete this message?')) return;
+            
+            try {
+                const docRef = firebase.firestore().collection('chat').doc(docId);
+                const doc = await docRef.get();
+                
+                if (doc.exists) {
+                    const data = doc.data();
+                    
+                    if (data.mediaUrl) {
+                        try {
+                            const mediaRef = firebase.storage().refFromURL(data.mediaUrl);
+                            await mediaRef.delete();
+                        } catch (storageError) {
+                            console.error("Error deleting media file:", storageError);
+                        }
+                    }
+                    
+                    await docRef.delete();
+                    showToast('Message deleted successfully', 'success');
+                }
+            } catch (error) {
+                console.error('Error deleting message:', error);
+                showToast('Error deleting message', 'error');
+            }
+        }
+
+        function selectFile() {
+            document.getElementById('uploadMedia').click();
+        }
+
+        function showFilePreview(file) {
+            document.getElementById('file-name').textContent = file.name;
+            document.getElementById('file-preview').classList.add('active');
+        }
+
+        function hideFilePreview() {
+            document.getElementById('file-preview').classList.remove('active');
+            document.getElementById('file-name').textContent = '';
+        }
+
+        function removeFile() {
+            document.getElementById('uploadMedia').value = '';
+            hideFilePreview();
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('loading-screen').style.display = 'none';
+            
+            firebase.auth().onAuthStateChanged(user => {
+                if (user) {
+                    currentUser = user;
+                    document.getElementById('auth-section').style.display = 'none';
+                    document.getElementById('chat-section').style.display = 'flex';
+                    document.getElementById('user-display-name').textContent = user.displayName || user.email;
+                    document.getElementById('user-name').value = user.displayName || user.email;
+                    getMsg();
+                } else {
+                    currentUser = null;
+                    document.getElementById('auth-section').style.display = 'flex';
+                    document.getElementById('chat-section').style.display = 'none';
+                }
+            });
+
+            document.getElementById('uploadMedia').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    showFilePreview(file);
+                }
+            });
+
+            document.getElementById('message-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const name = document.getElementById('user-name').value.trim();
+                const text = document.getElementById('user-text').value.trim();
+                const fileInput = document.getElementById('uploadMedia');
+                
+                if (!name || !text) {
+                    showToast('Please enter both name and message', 'error');
+                    return;
+                }
+                
+                if (!currentUser) {
+                    showToast('You must be logged in to send messages', 'error');
+                    return;
+                }
+                
+                try {
+                    let mediaUrl = null;
+                    if (fileInput.files[0]) {
+                        mediaUrl = await uploadMedia(fileInput.files[0]);
+                    }
+                    
+                    if (isEditMode && editingDocId) {
+                        await updateMessage(editingDocId, name, text, mediaUrl);
+                        cancelEdit();
+                    } else {
+                        await addMsg(name, text, mediaUrl);
+                    }
+                    
+                    document.getElementById('user-text').value = '';
+                    fileInput.value = '';
+                    hideFilePreview();
+                } catch (error) {
+                    console.error('Error sending message:', error);
+                    showToast('Error sending message', 'error');
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
